@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il nostro Calendario dell'Avvento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --notte: #14213d;
+    --notte-2: #1f2f55;
+    --oro: #e9c46a;
+    --rosso: #c1121f;
+    --verde: #2a6f4e;
+    --crema: #fdf6e3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    color: var(--crema);
+    background: radial-gradient(ellipse at top, var(--notte-2), var(--notte) 70%);
+    overflow-x: hidden;
+  }
+  /* neve */
+  .neve { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .fiocco {
+    position: absolute; top: -10px; color: #fff; opacity: .8;
+    animation: cadi linear infinite;
+  }
+  @keyframes cadi { to { transform: translateY(110vh) translateX(30px); } }
+
+  header { position: relative; z-index: 1; text-align: center; padding: 3rem 1rem 1.5rem; }
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 700;
+    font-size: clamp(2rem, 6vw, 3.6rem); color: var(--oro);
+    text-shadow: 0 2px 20px rgba(233,196,106,.35);
+  }
+  header p { margin-top: .6rem; font-size: 1.05rem; opacity: .85; font-style: italic; font-family: 'Fraunces', serif; }
+
+  .griglia {
+    position: relative; z-index: 1;
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    max-width: 900px; margin: 0 auto; padding: 1rem 1.2rem 4rem;
+  }
+  .porta {
+    position: relative; aspect-ratio: 1; border: none; cursor: pointer;
+    border-radius: 14px; font-family: 'Fraunces', serif;
+    font-size: 2.2rem; font-weight: 700; color: var(--crema);
+    box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 0 0 2px rgba(233,196,106,.5);
+    transition: transform .2s ease, box-shadow .2s ease;
+    overflow: hidden;
+  }
+  .porta:nth-child(4n+1) { background: var(--rosso); }
+  .porta:nth-child(4n+2) { background: var(--verde); }
+  .porta:nth-child(4n+3) { background: #8d3b72; }
+  .porta:nth-child(4n)   { background: #b5651d; }
+  .porta.grande { grid-column: span 2; aspect-ratio: auto; }
+  .porta:not(.bloccata):hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 0 2px var(--oro); }
+  .porta .num { position: relative; z-index: 2; }
+  .porta.oggi { animation: pulsa 1.8s ease-in-out infinite; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 0 6px rgba(233,196,106,.45), inset 0 0 0 2px var(--oro); } }
+
+  .porta.bloccata { cursor: not-allowed; filter: grayscale(.6) brightness(.6); }
+  .porta.bloccata::after { content: "🔒"; position: absolute; bottom: 8px; right: 10px; font-size: 1rem; }
+
+  .porta.aperta { background-size: cover !important; background-position: center !important; }
+  .porta.aperta .num {
+    font-size: 1.1rem; position: absolute; top: 6px; left: 8px;
+    background: rgba(20,33,61,.75); padding: 2px 8px; border-radius: 8px;
+  }
+
+  /* modale */
+  .modale {
+    position: fixed; inset: 0; z-index: 10; display: none;
+    align-items: center; justify-content: center; padding: 1rem;
+    background: rgba(10,16,32,.85); backdrop-filter: blur(4px);
+  }
+  .modale.visibile { display: flex; animation: appari .3s ease; }
+  @keyframes appari { from { opacity: 0; } }
+  .cartolina {
+    background: var(--crema); color: var(--notte);
+    padding: 14px 14px 20px; border-radius: 6px; max-width: min(92vw, 560px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); transform: rotate(-1.5deg);
+    animation: entra .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes entra { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
+  .cartolina img { width: 100%; max-height: 70vh; object-fit: contain; display: block; border-radius: 3px; background: #ddd; }
+  .cartolina .giorno { font-family: 'Fraunces', serif; font-weight: 700; color: var(--rosso); margin-top: 12px; font-size: 1.2rem; }
+  .cartolina .didascalia { font-family: 'Fraunces', serif; font-style: italic; margin-top: 4px; font-size: 1.05rem; }
+  .chiudi {
+    position: fixed; top: 16px; right: 20px; background: none; border: none;
+    color: var(--crema); font-size: 2.2rem; cursor: pointer;
+  }
+  .avviso {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: var(--crema); color: var(--notte); padding: 12px 20px; border-radius: 30px;
+    font-weight: 700; z-index: 20; transition: transform .3s ease; box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+  .avviso.mostra { transform: translateX(-50%) translateY(0); }
+  footer { position: relative; z-index: 1; text-align: center; padding-bottom: 2rem; opacity: .6; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<div class="neve" id="neve"></div>
+
+<header>
+  <h1 id="titolo"></h1>
+  <p id="sottotitolo"></p>
+</header>
+
+<main class="griglia" id="griglia"></main>
+
+<footer id="firma"></footer>
+
+<div class="modale" id="modale">
+  <button class="chiudi" id="chiudi" aria-label="Chiudi">×</button>
+  <div class="cartolina">
+    <img id="foto" alt="">
+    <div class="giorno" id="giorno"></div>
+    <div class="didascalia" id="didascalia"></div>
+  </div>
+</div>
+
+<div class="avviso" id="avviso"></div>
+
+<script>
+/* ======================= CONFIGURAZIONE ======================= */
+const CONFIG = {
+  titolo: "Il nostro Avvento",
+  sottotitolo: "Ogni giorno una finestrella, ogni finestrella un ricordo",
+  firma: "con amore, Nicolò ❤️",
+  anno: 2026,                // anno del calendario
+  estensioneFoto: "jpg",     // le foto vanno in foto/1.jpg, foto/2.jpg, ... foto/24.jpg
+  modalitaTest: false,       // true = tutte le porte sbloccate (per provarlo tu)
+
+  // Frasi opzionali sotto ogni foto (lascia "" se non vuoi niente)
+  didascalie: {
+    1:  "Una delle nostre prime fotine insieme",
+    2:  "La nostra prima vacanza",
+    3:  "Il nostro primo Natale",
+    4:  "Le nostre belle sciate",
+    5:  "Tante belle sciate e cadute",
+    6:  "Mi prendi sempre in giro quando dormo",
+    7:  "E ci facciamo sempre le foto da vecchi",
+    8:  "Oui Oui",
+    9:  "Te che sei sempre una golosona",
+    10: "La nostra fotina culturale",
+    11: "Come mi sono presentato ai tuoi parenti in after",
+    12: "Sempre te che mi prendi in giro",
+    13: "I nostri bacini",
+    14: "Direzione Rodi",
+    15: "Arrabbiati per i pochi Mici",
+    16: "Tanti giorni cosi a farci le coccole",
+    17: "Ad aspettare la tua beauty routine",
+    18: "Noi che scappiamo da Leo",
+    19: "A gara di foto piu carine",
+    20: "la nostra vacanzina chill",
+    21: "i nostri bacini post snorkeling",
+    22: "sempre noi dopo una bella sudata",
+    23: "la tua magnifica laurea",
+    24: "Buon Natale amore mio 🎄"
+  }
+};
+/* ============================================================== */
+
+const STORAGE_KEY = "avvento-aperte-" + CONFIG.anno;
+const ordine = [7,15,2,21,11,4,18,9,24,13,1,20,6,16,3,22,10,14,8,19,5,12,23,17];
+
+document.getElementById("titolo").textContent = CONFIG.titolo;
+document.getElementById("sottotitolo").textContent = CONFIG.sottotitolo;
+document.getElementById("firma").textContent = CONFIG.firma;
+
+function leggiAperte() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+}
+function salvaAperte(lista) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lista)); } catch {}
+}
+
+function giornoSbloccato(g) {
+  if (CONFIG.modalitaTest || new URLSearchParams(location.search).has("test")) return true;
+  const oggi = new Date();
+  const sblocco = new Date(CONFIG.anno, 11, g); // 11 = dicembre
+  return oggi >= sblocco;
+}
+function eOggi(g) {
+  const o = new Date();
+  return o.getFullYear() === CONFIG.anno && o.getMonth() === 11 && o.getDate() === g;
+}
+function urlFoto(g) { return `foto/${g}.${CONFIG.estensioneFoto}`; }
+
+const griglia = document.getElementById("griglia");
+let aperte = leggiAperte();
+
+function disegna() {
+  griglia.innerHTML = "";
+  ordine.forEach(g => {
+    const b = document.createElement("button");
+    b.className = "porta";
+    if (g === 24) b.classList.add("grande");
+    b.innerHTML = `<span class="num">${g}</span>`;
+    const sbloccato = giornoSbloccato(g);
+    if (!sbloccato) b.classList.add("bloccata");
+    else if (eOggi(g) && !aperte.includes(g)) b.classList.add("oggi");
+    if (sbloccato && aperte.includes(g)) {
+      b.classList.add("aperta");
+      b.style.background = `url('${urlFoto(g)}')`;
+    }
+    b.addEventListener("click", () => apri(g));
+    griglia.appendChild(b);
+  });
+}
+
+function apri(g) {
+  if (!giornoSbloccato(g)) {
+    const mancano = Math.ceil((new Date(CONFIG.anno, 11, g) - new Date()) / 86400000);
+    avviso(mancano <= 1 ? "Pazienta, si apre domani! 🤫" : `Ancora ${mancano} giorni di pazienza 🤫`);
+    return;
+  }
+  if (!aperte.includes(g)) { aperte.push(g); salvaAperte(aperte); }
+  const img = document.getElementById("foto");
+  img.src = urlFoto(g);
+  img.onerror = () => { img.alt = "Foto non trovata: " + urlFoto(g); };
+  document.getElementById("giorno").textContent = `${g} dicembre`;
+  document.getElementById("didascalia").textContent = CONFIG.didascalie[g] || "";
+  document.getElementById("modale").classList.add("visibile");
+  disegna();
+}
+
+function chiudi() { document.getElementById("modale").classList.remove("visibile"); }
+document.getElementById("chiudi").addEventListener("click", chiudi);
+document.getElementById("modale").addEventListener("click", e => { if (e.target.id === "modale") chiudi(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") chiudi(); });
+
+let timerAvviso;
+function avviso(testo) {
+  const a = document.getElementById("avviso");
+  a.textContent = testo; a.classList.add("mostra");
+  clearTimeout(timerAvviso);
+  timerAvviso = setTimeout(() => a.classList.remove("mostra"), 2200);
+}
+
+// neve
+const neve = document.getElementById("neve");
+for (let i = 0; i < 40; i++) {
+  const f = document.createElement("div");
+  f.className = "fiocco"; f.textContent = "❄";
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.fontSize = (8 + Math.random() * 14) + "px";
+  f.style.animationDuration = (8 + Math.random() * 12) + "s";
+  f.style.animationDelay = (-Math.random() * 20) + "s";
+  neve.appendChild(f);
+}
+
+disegna();
+</script>
+</body>
+</html>
